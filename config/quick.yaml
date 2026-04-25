@@ -1,0 +1,72 @@
+project:
+  name: "backtest-illusion-lab"
+  version: "1.0.0"
+  description: "Quick demo run with reduced parameters"
+
+universe:
+  source: "sp500"
+  csv_path: "data/raw/sp500_tickers.csv"
+  custom_tickers: null
+  benchmark: "SPY"
+  max_stocks: 30
+
+dates:
+  start: "2018-01-01"
+  end: "2023-12-31"
+  train_end: "2021-06-30"
+  test_start: "2021-07-01"
+
+data:
+  cache_dir: "data/processed"
+  redownload: false
+  ohlcv_fields: ["Open", "High", "Low", "Close", "Volume"]
+
+signals:
+  num_strategies: 50
+  base_seed: 42
+  types:
+    - name: "random_normal"
+      weight: 0.30
+      params: {}
+    - name: "random_uniform"
+      weight: 0.20
+      params: {}
+    - name: "noisy_momentum"
+      weight: 0.25
+      params:
+        noise_scale: 2.0
+        lookback: 60
+    - name: "weak_synthetic"
+      weight: 0.25
+      params:
+        snr: 0.05
+        lookback: 40
+
+portfolio:
+  top_n: 10
+  weighting: "equal"
+  rebalance_freq: "weekly"
+  rebalance_day: "Friday"
+
+costs:
+  transaction_cost_bps: 10
+  slippage_bps: 5
+
+backtest:
+  initial_capital: 1000000
+  trade_delay_days: 1
+
+analysis:
+  best_of_n_levels: [10, 25, 50]
+  sharpe_thresholds: [0.5, 1.0, 1.5]
+  cagr_thresholds: [0.05, 0.10, 0.15]
+  confidence_levels: [0.90, 0.95]
+  monte_carlo_runs: 200
+
+output:
+  charts_dir: "outputs/charts"
+  tables_dir: "outputs/tables"
+  reports_dir: "outputs/reports"
+  chart_format: ["png"]
+  chart_dpi: 150
+  chart_style: "publication"

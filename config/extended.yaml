@@ -1,0 +1,90 @@
+project:
+  name: "backtest-illusion-lab"
+  version: "1.0.0"
+  description: "Extended experiment with 1000+ strategies"
+
+universe:
+  source: "sp500"
+  csv_path: "data/raw/sp500_tickers.csv"
+  custom_tickers: null
+  benchmark: "SPY"
+  max_stocks: 200
+
+dates:
+  start: "2010-01-01"
+  end: "2023-12-31"
+  train_end: "2019-12-31"
+  test_start: "2020-01-01"
+
+data:
+  cache_dir: "data/processed"
+  redownload: false
+  ohlcv_fields: ["Open", "High", "Low", "Close", "Volume"]
+
+signals:
+  num_strategies: 1000
+  base_seed: 42
+  types:
+    - name: "random_normal"
+      weight: 0.20
+      params: {}
+    - name: "random_uniform"
+      weight: 0.10
+      params: {}
+    - name: "random_rank"
+      weight: 0.10
+      params: {}
+    - name: "noisy_momentum"
+      weight: 0.15
+      params:
+        noise_scale: 2.0
+        lookback: 60
+    - name: "noisy_meanreversion"
+      weight: 0.10
+      params:
+        noise_scale: 2.0
+        lookback: 20
+    - name: "permuted_momentum"
+      weight: 0.10
+      params:
+        lookback: 60
+    - name: "permuted_shuffle"
+      weight: 0.10
+      params: {}
+    - name: "weak_synthetic"
+      weight: 0.15
+      params:
+        snr: 0.03
+        lookback: 40
+
+portfolio:
+  top_n: 30
+  weighting: "equal"
+  rebalance_freq: "weekly"
+  rebalance_day: "Friday"
+
+costs:
+  transaction_cost_bps: 10
+  slippage_bps: 5
+
+backtest:
+  initial_capital: 1000000
+  trade_delay_days: 1
+
+analysis:
+  best_of_n_levels: [10, 50, 100, 250, 500, 1000]
+  sharpe_thresholds: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+  cagr_thresholds: [0.05, 0.10, 0.15, 0.20, 0.25]
+  confidence_levels: [0.90, 0.95, 0.99]
+  monte_carlo_runs: 2000
+
+runtime:
+  progress_bar: false
+
+output:
+  charts_dir: "outputs/charts"
+  tables_dir: "outputs/tables"
+  reports_dir: "outputs/reports"
+  chart_format: ["png"]
+  chart_dpi: 300
+  chart_style: "publication"

@@ -1,0 +1,84 @@
+project:
+  name: "backtest-illusion-lab"
+  version: "1.0.0"
+  description: "Research platform studying false discovery in backtesting"
+
+universe:
+  source: "sp500"
+  csv_path: "data/raw/sp500_tickers.csv"
+  custom_tickers: null
+  benchmark: "SPY"
+  max_stocks: 100
+
+dates:
+  start: "2015-01-01"
+  end: "2023-12-31"
+  train_end: "2020-12-31"
+  test_start: "2021-01-01"
+
+data:
+  cache_dir: "data/processed"
+  redownload: false
+  ohlcv_fields: ["Open", "High", "Low", "Close", "Volume"]
+
+signals:
+  num_strategies: 500
+  base_seed: 42
+  types:
+    - name: "random_normal"
+      weight: 0.25
+      params: {}
+    - name: "random_uniform"
+      weight: 0.15
+      params: {}
+    - name: "random_rank"
+      weight: 0.15
+      params: {}
+    - name: "noisy_momentum"
+      weight: 0.15
+      params:
+        noise_scale: 2.0
+        lookback: 60
+    - name: "noisy_meanreversion"
+      weight: 0.10
+      params:
+        noise_scale: 2.0
+        lookback: 20
+    - name: "permuted_momentum"
+      weight: 0.10
+      params:
+        lookback: 60
+    - name: "weak_synthetic"
+      weight: 0.10
+      params:
+        snr: 0.05
+        lookback: 40
+
+portfolio:
+  top_n: 20
+  weighting: "equal"
+  rebalance_freq: "weekly"
+  rebalance_day: "Friday"
+
+costs:
+  transaction_cost_bps: 10
+  slippage_bps: 5
+
+backtest:
+  initial_capital: 1000000
+  trade_delay_days: 1
+
+analysis:
+  best_of_n_levels: [10, 50, 100, 250, 500]
+  sharpe_thresholds: [0.5, 1.0, 1.5, 2.0]
+  cagr_thresholds: [0.05, 0.10, 0.15, 0.20]
+  confidence_levels: [0.90, 0.95, 0.99]
+  monte_carlo_runs: 1000
+
+output:
+  charts_dir: "outputs/charts"
+  tables_dir: "outputs/tables"
+  reports_dir: "outputs/reports"
+  chart_format: ["png"]
+  chart_dpi: 200
+  chart_style: "publication"
